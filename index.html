@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สนุกกับคอมพิวเตอร์ ป.5 | ComKids</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class', 
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Base Themes */
+        :root {
+            --bg-color: #f0fdf4;
+            --dot-color: #bbf7d0;
+            --nav-color: rgba(255, 255, 255, 0.9);
+        }
+        
+        body.theme-default { --bg-color: #f0fdf4; --dot-color: #bbf7d0; } /* Green Pastel */
+        body.theme-ocean { --bg-color: #f0f9ff; --dot-color: #bae6fd; } /* Blue Ocean */
+        body.theme-candy { --bg-color: #fdf2f8; --dot-color: #fbcfe8; } /* Sweet Pink */
+        body.theme-sunny { --bg-color: #fffbeb; --dot-color: #fef08a; } /* Sunny Yellow */
+
+        .dark:root, .dark body.theme-default, .dark body.theme-ocean, .dark body.theme-candy, .dark body.theme-sunny {
+            --bg-color: #1a202c;
+            --dot-color: #2d3748;
+            --nav-color: rgba(31, 41, 55, 0.9);
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--dot-color) 1px, transparent 1px), radial-gradient(var(--dot-color) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            transition: background-color 0.5s ease, color 0.3s ease;
+        }
+
+        h1, h2, h3, .font-mali {
+            font-family: 'Mali', cursive;
+        }
+        .float-anim {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .color-text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Language Toggle Logic */
+        body:not([data-lang="th"]) .lang-th { display: none !important; }
+        body:not([data-lang="en"]) .lang-en { display: none !important; }
+        body:not([data-lang="cn"]) .lang-cn { display: none !important; }
+        body:not([data-lang="jp"]) .lang-jp { display: none !important; }
+        body:not([data-lang="es"]) .lang-es { display: none !important; }
+        body:not([data-lang="ko"]) .lang-ko { display: none !important; }
+        body:not([data-lang="fr"]) .lang-fr { display: none !important; }
+        body:not([data-lang="de"]) .lang-de { display: none !important; }
+        body:not([data-lang="ru"]) .lang-ru { display: none !important; }
+        body:not([data-lang="pt"]) .lang-pt { display: none !important; }
+
+        /* Dark mode overrides */
+        .dark .bg-white\/90 { background-color: rgba(30, 41, 59, 0.9); }
+        .dark .bg-white\/80 { background-color: rgba(30, 41, 59, 0.8); }
+        .dark .text-gray-800 { color: #f7fafc; }
+        .dark .text-gray-700 { color: #e2e8f0; }
+        .dark .text-gray-600 { color: #cbd5e0; }
+        .dark .bg-white { background-color: #2d3748; }
+        .dark .bg-blue-50 { background-color: #2a4365; }
+        .dark .bg-pink-50 { background-color: #702459; }
+        .dark .bg-red-50 { background-color: #742a2a; }
+        .dark .border-blue-200 { border-color: #2b6cb0; }
+        .dark .border-pink-200 { border-color: #b83280; }
+        .dark .shadow-inner { box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.6); }
+
+        /* Custom Hover Effect for Cards */
+        .img-hover-zoom { overflow: hidden; border-radius: 0.75rem; }
+        .img-hover-zoom img { transition: transform 0.5s ease; }
+        .card-container:hover .img-hover-zoom img { transform: scale(1.1); }
+
+        /* Flip Card Styles for Game */
+        .perspective { perspective: 1000px; }
+        .card-inner { transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; position: relative; width: 100%; height: 100%; }
+        .card.flipped .card-inner { transform: rotateY(180deg); }
+        .card.matched .card-inner { transform: rotateY(180deg) scale(0.9); opacity: 0.8; }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); cursor: pointer; user-select: none; }
+        .card-front { background: linear-gradient(135deg, #f6d365 0%, #fda085 100%); transform: rotateY(0deg); font-size: 2.5rem; }
+        .dark .card-front { background: linear-gradient(135deg, #b7791f 0%, #c53030 100%); }
+        .card-back { background-color: white; transform: rotateY(180deg); border: 4px solid #f6d365; font-size: 3.5rem; }
+        .dark .card-back { background-color: #2d3748; border-color: #b7791f; }
+        
+        /* Language Select Dropdown */
+        select { background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007CB2%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right .7rem top 50%; background-size: .65rem auto; appearance: none; }
+
+    </style>
+</head>
+<body class="text-gray-800 theme-default transition-colors duration-300" data-lang="th">
+
+    <!-- Color Theme Switcher Sidebar -->
+    <div class="fixed right-0 top-1/3 transform -translate-y-1/2 z-50 bg-white/90 dark:bg-gray-800/90 p-2 rounded-l-2xl shadow-xl flex flex-col gap-3 border-y-2 border-l-2 border-pink-200 dark:border-gray-600 backdrop-blur-sm transition-colors">
+        <div class="text-center text-sm mb-1">🎨</div>
+        <button onclick="setTheme('default')" class="w-8 h-8 rounded-full bg-[#f0fdf4] border-2 border-green-400 shadow-md hover:scale-110 transition" title="Green Pastel"></button>
+        <button onclick="setTheme('ocean')" class="w-8 h-8 rounded-full bg-[#f0f9ff] border-2 border-blue-400 shadow-md hover:scale-110 transition" title="Ocean Blue"></button>
+        <button onclick="setTheme('candy')" class="w-8 h-8 rounded-full bg-[#fdf2f8] border-2 border-pink-400 shadow-md hover:scale-110 transition" title="Sweet Pink"></button>
+        <button onclick="setTheme('sunny')" class="w-8 h-8 rounded-full bg-[#fffbeb] border-2 border-yellow-400 shadow-md hover:scale-110 transition" title="Sunny Yellow"></button>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="fixed w-full z-40 bg-white/90 dark:bg-gray-800/90 backdrop-blur-md shadow-lg border-b-4 border-pink-400 transition-colors duration-300" style="background-color: var(--nav-color);">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-2 cursor-pointer shrink-0" onclick="window.scrollTo(0,0)">
+                    <span class="text-4xl">🚀</span>
+                    <span class="font-mali font-bold text-xl md:text-2xl bg-gradient-to-r from-pink-500 to-purple-500 color-text-gradient">ComKids ป.5</span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden lg:flex space-x-2 xl:space-x-4 items-center">
+                    <a href="#home" class="font-mali text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-pink-500 transition px-3 py-2 rounded-full hover:bg-pink-50 dark:hover:bg-gray-700">
+                        <span class="lang-th">หน้าแรก</span><span class="lang-en">Home</span><span class="lang-cn">首页</span><span class="lang-jp">ホーム</span><span class="lang-es">Inicio</span><span class="lang-ko">홈</span><span class="lang-fr">Accueil</span><span class="lang-de">Start</span><span class="lang-ru">Главная</span><span class="lang-pt">Início</span>
+                    </a>
+                    <a href="#learning" class="font-mali text-base font-semibold text-white bg-gradient-to-r from-blue-400 to-blue-600 hover:from-blue-500 hover:to-blue-700 transition px-4 py-2 rounded-full shadow-md hover:shadow-lg transform hover:-translate-y-1">
+                        <span class="lang-th">การเรียนคอมพิวเตอร์</span><span class="lang-en">Learning</span><span class="lang-cn">电脑学习</span><span class="lang-jp">学習</span><span class="lang-es">Aprender</span><span class="lang-ko">학습</span><span class="lang-fr">Apprendre</span><span class="lang-de">Lernen</span><span class="lang-ru">Обучение</span><span class="lang-pt">Aprender</span>
+                    </a>
+                    <a href="#video" class="font-mali text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-red-500 transition px-3 py-2 rounded-full hover:bg-red-50 dark:hover:bg-gray-700 flex items-center gap-1">
+                        ▶️ <span class="lang-th">วิดีโอ</span><span class="lang-en">Video</span><span class="lang-cn">视频</span><span class="lang-jp">ビデオ</span><span class="lang-es">Video</span><span class="lang-ko">비디오</span><span class="lang-fr">Vidéo</span><span class="lang-de">Video</span><span class="lang-ru">Видео</span><span class="lang-pt">Vídeo</span>
+                    </a>
+                    <a href="#game" class="font-mali text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-green-500 transition px-3 py-2 rounded-full hover:bg-green-50 dark:hover:bg-gray-700">
+                        <span class="lang-th">เกมจับคู่</span><span class="lang-en">Game</span><span class="lang-cn">游戏</span><span class="lang-jp">ゲーム</span><span class="lang-es">Juego</span><span class="lang-ko">게임</span><span class="lang-fr">Jeu</span><span class="lang-de">Spiel</span><span class="lang-ru">Игра</span><span class="lang-pt">Jogo</span>
+                    </a>
+                    <a href="#developer" class="font-mali text-base font-semibold text-gray-600 dark:text-gray-300 hover:text-purple-500 transition px-3 py-2 rounded-full hover:bg-purple-50 dark:hover:bg-gray-700">
+                        <span class="lang-th">ผู้พัฒนา</span><span class="lang-en">Developer</span><span class="lang-cn">开发者</span><span class="lang-jp">開発者</span><span class="lang-es">Desarrollo</span><span class="lang-ko">개발자</span><span class="lang-fr">Développeur</span><span class="lang-de">Entwickler</span><span class="lang-ru">Автор</span><span class="lang-pt">Desenvolvedor</span>
+                    </a>
+                    
+                    <!-- Divider -->
+                    <div class="h-6 w-px bg-gray-300 dark:bg-gray-600 mx-1"></div>
+
+                    <!-- Language Select (10 Languages) -->
+                    <div class="relative">
+                        <select id="lang-select-desktop" class="block w-26 pl-3 pr-8 py-2 text-sm font-bold text-gray-700 bg-white border border-gray-300 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white cursor-pointer transition-colors" onchange="setLanguage(this.value)">
+                            <option value="th">🇹🇭 TH</option>
+                            <option value="en">🇬🇧 EN</option>
+                            <option value="cn">🇨🇳 CN</option>
+                            <option value="jp">🇯🇵 JP</option>
+                            <option value="es">🇪🇸 ES</option>
+                            <option value="ko">🇰🇷 KO</option>
+                            <option value="fr">🇫🇷 FR</option>
+                            <option value="de">🇩🇪 DE</option>
+                            <option value="ru">🇷🇺 RU</option>
+                            <option value="pt">🇵🇹 PT</option>
+                        </select>
+                    </div>
+
+                    <!-- Dark Mode Toggle Button -->
+                    <button onclick="toggleThemeMode()" class="p-2 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-yellow-400 hover:bg-gray-200 transition-colors focus:outline-none shadow-inner w-10 h-10 flex items-center justify-center">
+                        <span id="theme-icon-desktop" class="text-lg">☀️</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Toggles -->
+                <div class="lg:hidden flex items-center space-x-2">
+                    <select id="lang-select-mobile" class="w-16 pl-2 pr-6 py-1 text-xs font-bold text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:text-white" onchange="setLanguage(this.value)">
+                        <option value="th">🇹🇭</option>
+                        <option value="en">🇬🇧</option>
+                        <option value="cn">🇨🇳</option>
+                        <option value="jp">🇯🇵</option>
+                        <option value="es">🇪🇸</option>
+                        <option value="ko">🇰🇷</option>
+                        <option value="fr">🇫🇷</option>
+                        <option value="de">🇩🇪</option>
+                        <option value="ru">🇷🇺</option>
+                        <option value="pt">🇵🇹</option>
+                    </select>
+                    <button onclick="toggleThemeMode()" class="p-1.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-yellow-400 focus:outline-none shadow-inner flex items-center justify-center">
+                        <span id="theme-icon-mobile" class="text-sm">☀️</span>
+                    </button>
+                    <button id="mobile-menu-btn" class="text-gray-600 dark:text-gray-300 hover:text-pink-500 focus:outline-none p-1">
+                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu List -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white dark:bg-gray-800 border-t-2 border-gray-100 dark:border-gray-700 px-4 pt-2 pb-4 space-y-2">
+            <a href="#home" class="block px-3 py-2 rounded-md font-mali font-semibold text-gray-700 dark:text-gray-300">
+                <span class="lang-th">หน้าแรก</span><span class="lang-en">Home</span><span class="lang-cn">首页</span><span class="lang-jp">ホーム</span><span class="lang-es">Inicio</span><span class="lang-ko">홈</span><span class="lang-fr">Accueil</span><span class="lang-de">Start</span><span class="lang-ru">Главная</span><span class="lang-pt">Início</span>
+            </a>
+            <a href="#learning" class="block px-3 py-2 rounded-md font-mali font-semibold text-blue-600 bg-blue-50 dark:bg-gray-700">
+                <span class="lang-th">การเรียนคอมพิวเตอร์</span><span class="lang-en">Learning</span><span class="lang-cn">电脑学习</span><span class="lang-jp">学習</span><span class="lang-es">Aprender</span><span class="lang-ko">학습</span><span class="lang-fr">Apprendre</span><span class="lang-de">Lernen</span><span class="lang-ru">Обучение</span><span class="lang-pt">Aprender</span>
+            </a>
+            <a href="#video" class="block px-3 py-2 rounded-md font-mali font-semibold text-red-600 bg-red-50 dark:bg-gray-700">
+                <span class="lang-th">วิดีโอความรู้</span><span class="lang-en">Video</span><span class="lang-cn">视频</span><span class="lang-jp">ビデオ</span><span class="lang-es">Video</span><span class="lang-ko">비디오</span><span class="lang-fr">Vidéo</span><span class="lang-de">Video</span><span class="lang-ru">Видео</span><span class="lang-pt">Vídeo</span>
+            </a>
+            <a href="#game" class="block px-3 py-2 rounded-md font-mali font-semibold text-gray-700 dark:text-gray-300">
+                <span class="lang-th">เกมจับคู่</span><span class="lang-en">Game</span><span class="lang-cn">游戏</span><span class="lang-jp">ゲーム</span><span class="lang-es">Juego</span><span class="lang-ko">게임</span><span class="lang-fr">Jeu</span><span class="lang-de">Spiel</span><span class="lang-ru">Игра</span><span class="lang-pt">Jogo</span>
+            </a>
+            <a href="#developer" class="block px-3 py-2 rounded-md font-mali font-semibold text-gray-700 dark:text-gray-300">
+                <span class="lang-th">ผู้พัฒนา</span><span class="lang-en">Developer</span><span class="lang-cn">开发者</span><span class="lang-jp">開発者</span><span class="lang-es">Desarrollo</span><span class="lang-ko">개발자</span><span class="lang-fr">Développeur</span><span class="lang-de">Entwickler</span><span class="lang-ru">Автор</span><span class="lang-pt">Desenvolvedor</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 px-4 min-h-[80vh] flex flex-col justify-center items-center text-center relative overflow-hidden">
+        <div class="absolute top-20 left-10 text-6xl float-anim opacity-50" style="animation-delay: 0s;">🌟</div>
+        <div class="absolute bottom-20 right-20 text-6xl float-anim opacity-50" style="animation-delay: 1s;">🧩</div>
+        <div class="absolute top-40 right-10 text-5xl float-anim opacity-50" style="animation-delay: 2s;">🎈</div>
+        
+        <div class="z-10 max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 text-gray-800 dark:text-white leading-tight">
+                <span class="lang-th">ยินดีต้อนรับสู่โลกของ</span>
+                <span class="lang-en">Welcome to the world of</span>
+                <span class="lang-cn">欢迎来到</span>
+                <span class="lang-jp">ようこそ</span>
+                <span class="lang-es">Bienvenido al mundo de</span>
+                <span class="lang-ko">세상에 오신 것을 환영합니다</span>
+                <span class="lang-fr">Bienvenue dans le monde des</span>
+                <span class="lang-de">Willkommen in der Welt der</span>
+                <span class="lang-ru">Добро пожаловать в мир</span>
+                <span class="lang-pt">Bem-vindo ao mundo dos</span>
+                <br>
+                <span class="bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 color-text-gradient">
+                    <span class="lang-th">คอมพิวเตอร์!</span><span class="lang-en">Computers!</span><span class="lang-cn">电脑世界！</span><span class="lang-jp">コンピュータの世界へ！</span><span class="lang-es">las Computadoras!</span><span class="lang-ko">컴퓨터!</span><span class="lang-fr">Ordinateurs !</span><span class="lang-de">Computer!</span><span class="lang-ru">Компьютеров!</span><span class="lang-pt">Computadores!</span>
+                </span>
+            </h1>
+
+            <p class="text-lg md:text-2xl text-gray-600 dark:text-gray-300 mb-10 max-w-2xl mx-auto font-medium">
+                <span class="lang-th">มาสนุกกับการเรียนรู้เทคโนโลยีแบบง่ายๆ สำหรับน้องๆ ชั้นประถมศึกษาปีที่ 5 กันเถอะ</span>
+                <span class="lang-en">Let's enjoy learning simple technology for 5th-grade students!</span>
+                <span class="lang-cn">让我们为五年级学生享受简单的技术学习！</span>
+                <span class="lang-jp">小学5年生向けの簡単なテクノロジー学習を楽しみましょう！</span>
+                <span class="lang-es">¡Disfrutemos aprendiendo tecnología sencilla para estudiantes de 5º grado!</span>
+                <span class="lang-ko">5학년 학생들을 위한 간단한 기술 학습을 즐겨보세요!</span>
+                <span class="lang-fr">Profitons de l'apprentissage des technologies pour les élèves de 5ème année !</span>
+                <span class="lang-de">Lass uns Spaß haben, Technologie für Fünftklässler zu lernen!</span>
+                <span class="lang-ru">Давайте с удовольствием изучать технологии для учеников 5 класса!</span>
+                <span class="lang-pt">Vamos nos divertir aprendendo tecnologia para alunos do 5º ano!</span>
+            </p>
+            
+            <a href="#learning" class="inline-block bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-mali font-bold text-xl md:text-2xl py-4 px-10 rounded-full shadow-lg transform transition hover:scale-105 hover:shadow-2xl">
+                <span class="lang-th">เริ่มเรียนรู้กันเลย! 🎮</span><span class="lang-en">Start Learning! 🎮</span><span class="lang-cn">开始学习！🎮</span><span class="lang-jp">学習を始める！🎮</span><span class="lang-es">¡Empezar a Aprender! 🎮</span><span class="lang-ko">학습 시작! 🎮</span><span class="lang-fr">Commencer ! 🎮</span><span class="lang-de">Starten! 🎮</span><span class="lang-ru">Начать! 🎮</span><span class="lang-pt">Começar! 🎮</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Main Content Section -->
+    <section id="learning" class="py-20 px-4 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border-y-8 border-blue-400 rounded-[3rem] mx-4 md:mx-10 my-10 shadow-2xl relative transition-colors duration-300">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <span class="text-sm font-bold text-blue-500 tracking-wider uppercase mb-2 block font-mali">
+                    <span class="lang-th">เนื้อหาหลัก</span><span class="lang-en">Main Content</span><span class="lang-cn">主要内容</span><span class="lang-jp">主な内容</span><span class="lang-es">Contenido Principal</span><span class="lang-ko">주요 내용</span><span class="lang-fr">Contenu Principal</span><span class="lang-de">Hauptinhalt</span><span class="lang-ru">Основной контент</span><span class="lang-pt">Conteúdo Principal</span>
+                </span>
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4 inline-block relative">
+                    <span class="lang-th">💻 การเรียนคอมพิวเตอร์</span>
+                    <span class="lang-en">💻 Learning Computers</span>
+                    <span class="lang-cn">💻 电脑学习</span>
+                    <span class="lang-jp">💻 コンピュータ学習</span>
+                    <span class="lang-es">💻 Aprender Computación</span>
+                    <span class="lang-ko">💻 컴퓨터 학습</span>
+                    <span class="lang-fr">💻 Apprendre l'informatique</span>
+                    <span class="lang-de">💻 Computer lernen</span>
+                    <span class="lang-ru">💻 Изучение компьютеров</span>
+                    <span class="lang-pt">💻 Aprender Computação</span>
+                    <div class="absolute -bottom-4 left-0 w-full h-2 bg-gradient-to-r from-blue-400 to-green-400 rounded-full"></div>
+                </h2>
+            </div>
+
+            <!-- Topic 1 -->
+            <div class="mb-16 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 p-8 rounded-3xl shadow-md border-2 border-blue-200 dark:border-blue-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">🧠</div>
+                    <div>
+                        <h3 class="text-3xl font-bold text-blue-700 dark:text-blue-400 mb-4">
+                            <span class="lang-th">1. คอมพิวเตอร์คืออะไร?</span><span class="lang-en">1. What is a Computer?</span><span class="lang-cn">1. 什么是电脑？</span><span class="lang-jp">1. コンピュータとは？</span><span class="lang-es">1. ¿Qué es una computadora?</span><span class="lang-ko">1. 컴퓨터란 무엇인가요?</span><span class="lang-fr">1. Qu'est-ce qu'un ordinateur?</span><span class="lang-de">1. Was ist ein Computer?</span><span class="lang-ru">1. Что такое компьютер?</span><span class="lang-pt">1. O que é um computador?</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">เครื่องจักรหรืออุปกรณ์อิเล็กทรอนิกส์ที่ถูกสร้างขึ้นเพื่อช่วยมนุษย์ทำงาน เปรียบเสมือน "สมองกล" ที่สามารถประมวลผลข้อมูลได้อย่างรวดเร็วและแม่นยำ</span>
+                            <span class="lang-en">An electronic device created to help humans work. It acts like an "artificial brain" processing data quickly and accurately.</span>
+                            <span class="lang-cn">一种为帮助人类工作而创建的电子设备。它就像一个“人造大脑”，快速准确地处理数据。</span>
+                            <span class="lang-jp">人間の仕事を手助けする電子機器。「人工頭脳」のように、データを迅速かつ正確に処理します。</span>
+                            <span class="lang-es">Un dispositivo electrónico creado para ayudar a los humanos a trabajar. Actúa como un "cerebro artificial".</span>
+                            <span class="lang-ko">인간의 일을 돕기 위해 만들어진 전자기기입니다. '인공두뇌'처럼 빠르고 정확하게 데이터를 처리합니다.</span>
+                            <span class="lang-fr">Un appareil électronique créé pour aider les humains. Il agit comme un «cerveau artificiel» traitant les données.</span>
+                            <span class="lang-de">Ein elektronisches Gerät, das entwickelt wurde, um Menschen zu helfen. Es fungiert als "künstliches Gehirn".</span>
+                            <span class="lang-ru">Электронное устройство, созданное для помощи человеку. Работает как «искусственный мозг».</span>
+                            <span class="lang-pt">Um dispositivo eletrônico criado para ajudar os humanos. Age como um "cérebro artificial".</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 2 -->
+            <div class="mb-16">
+                <h3 class="text-3xl font-bold text-green-600 dark:text-green-400 mb-8 text-center bg-green-100 dark:bg-green-900/40 py-3 rounded-2xl mx-auto max-w-md border-2 border-green-300 dark:border-green-600">
+                    <span class="lang-th">2. ฮาร์ดแวร์ (Hardware) 🛠️</span><span class="lang-en">2. Hardware 🛠️</span><span class="lang-cn">2. 硬件 🛠️</span><span class="lang-jp">2. ハードウェア 🛠️</span><span class="lang-es">2. Hardware 🛠️</span><span class="lang-ko">2. 하드웨어 🛠️</span><span class="lang-fr">2. Matériel 🛠️</span><span class="lang-de">2. Hardware 🛠️</span><span class="lang-ru">2. Оборудование 🛠️</span><span class="lang-pt">2. Hardware 🛠️</span>
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="card-container bg-white dark:bg-gray-700 p-5 rounded-3xl shadow-lg border-b-8 border-blue-400 text-center transition">
+                        <div class="img-hover-zoom mb-4"><img src="https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=400&q=80" alt="Monitor" class="w-full h-32 object-cover"></div>
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                            <span class="lang-th">จอภาพ (Monitor)</span><span class="lang-en">Monitor</span><span class="lang-cn">显示器</span><span class="lang-jp">モニター</span><span class="lang-es">Monitor</span><span class="lang-ko">모니터</span><span class="lang-fr">Moniteur</span><span class="lang-de">Monitor</span><span class="lang-ru">Монитор</span><span class="lang-pt">Monitor</span>
+                        </h4>
+                    </div>
+                    <div class="card-container bg-white dark:bg-gray-700 p-5 rounded-3xl shadow-lg border-b-8 border-pink-400 text-center transition">
+                        <div class="img-hover-zoom mb-4"><img src="https://images.unsplash.com/photo-1595225476474-87563907a212?w=400&q=80" alt="Keyboard" class="w-full h-32 object-cover"></div>
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                            <span class="lang-th">แป้นพิมพ์ (Keyboard)</span><span class="lang-en">Keyboard</span><span class="lang-cn">键盘</span><span class="lang-jp">キーボード</span><span class="lang-es">Teclado</span><span class="lang-ko">키보드</span><span class="lang-fr">Clavier</span><span class="lang-de">Tastatur</span><span class="lang-ru">Клавиатура</span><span class="lang-pt">Teclado</span>
+                        </h4>
+                    </div>
+                    <div class="card-container bg-white dark:bg-gray-700 p-5 rounded-3xl shadow-lg border-b-8 border-yellow-400 text-center transition">
+                        <div class="img-hover-zoom mb-4"><img src="https://images.unsplash.com/photo-1615663245857-ac931003188c?w=400&q=80" alt="Mouse" class="w-full h-32 object-cover"></div>
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                            <span class="lang-th">เมาส์ (Mouse)</span><span class="lang-en">Mouse</span><span class="lang-cn">鼠标</span><span class="lang-jp">マウス</span><span class="lang-es">Ratón</span><span class="lang-ko">마우스</span><span class="lang-fr">Souris</span><span class="lang-de">Maus</span><span class="lang-ru">Мышь</span><span class="lang-pt">Mouse</span>
+                        </h4>
+                    </div>
+                    <div class="card-container bg-white dark:bg-gray-700 p-5 rounded-3xl shadow-lg border-b-8 border-purple-400 text-center transition">
+                        <div class="img-hover-zoom mb-4"><img src="https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=400&q=80" alt="CPU Case" class="w-full h-32 object-cover"></div>
+                        <h4 class="text-xl font-bold text-gray-800 dark:text-white mb-2">
+                            <span class="lang-th">ซีพียู (CPU & Case)</span><span class="lang-en">CPU Case</span><span class="lang-cn">主机</span><span class="lang-jp">パソコン本体</span><span class="lang-es">Caja de CPU</span><span class="lang-ko">컴퓨터 본체</span><span class="lang-fr">Boîtier PC</span><span class="lang-de">PC-Gehäuse</span><span class="lang-ru">Системный блок</span><span class="lang-pt">Gabinete CPU</span>
+                        </h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 3 -->
+            <div class="mb-16 bg-gradient-to-tr from-pink-50 to-orange-50 dark:from-pink-900/30 dark:to-orange-900/30 p-8 rounded-3xl shadow-md border-2 border-pink-200 dark:border-pink-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row-reverse gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">💿</div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-bold text-pink-600 dark:text-pink-400 mb-4">
+                            <span class="lang-th">3. ซอฟต์แวร์ (Software)</span><span class="lang-en">3. Software</span><span class="lang-cn">3. 软件</span><span class="lang-jp">3. ソフトウェア</span><span class="lang-es">3. Software</span><span class="lang-ko">3. 소프트웨어</span><span class="lang-fr">3. Logiciel</span><span class="lang-de">3. Software</span><span class="lang-ru">3. Программное обеспечение</span><span class="lang-pt">3. Software</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">โปรแกรมหรือชุดคำสั่งที่สั่งให้ฮาร์ดแวร์ทำงาน เราจับต้องไม่ได้แต่มันอยู่ในคอมพิวเตอร์!</span>
+                            <span class="lang-en">Programs or instructions that tell hardware what to do. Untouchable, but they live inside!</span>
+                            <span class="lang-cn">告诉硬件做什么的程序。不可触摸，但它们存在于电脑内部！</span>
+                            <span class="lang-jp">ハードウェアに指示を出すプログラム。触れませんが、中に入っています！</span>
+                            <span class="lang-es">Programas que le dicen al hardware qué hacer. ¡Intocables, pero viven adentro!</span>
+                            <span class="lang-ko">하드웨어에 명령을 내리는 프로그램. 만질 수 없지만 안에 살고 있어요!</span>
+                            <span class="lang-fr">Programmes qui disent au matériel quoi faire. Intouchables, mais ils vivent à l'intérieur !</span>
+                            <span class="lang-de">Programme, die der Hardware sagen, was zu tun ist. Unantastbar, aber sie leben drinnen!</span>
+                            <span class="lang-ru">Программы, указывающие оборудованию, что делать. Неосязаемы, но живут внутри!</span>
+                            <span class="lang-pt">Programas que dizem ao hardware o que fazer. Intocáveis, mas vivem dentro!</span>
+                        </p>
+                        <div class="flex flex-wrap justify-end gap-3 mt-4">
+                            <span class="bg-blue-100 text-blue-700 px-4 py-2 rounded-full font-bold">🪟 Windows</span>
+                            <span class="bg-red-100 text-red-700 px-4 py-2 rounded-full font-bold">▶️ YouTube</span>
+                            <span class="bg-green-100 text-green-700 px-4 py-2 rounded-full font-bold">🎮 Roblox</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 4 -->
+            <div class="mb-16 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-900/30 dark:to-orange-900/30 p-8 rounded-3xl shadow-md border-2 border-yellow-200 dark:border-yellow-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">💾</div>
+                    <div>
+                        <h3 class="text-3xl font-bold text-yellow-700 dark:text-yellow-400 mb-4">
+                            <span class="lang-th">4. อุปกรณ์จัดเก็บข้อมูล</span><span class="lang-en">4. Storage Devices</span><span class="lang-cn">4. 存储设备</span><span class="lang-jp">4. 記憶装置</span><span class="lang-es">4. Dispositivos de almacenamiento</span><span class="lang-ko">4. 저장 장치</span><span class="lang-fr">4. Dispositifs de stockage</span><span class="lang-de">4. Speichergeräte</span><span class="lang-ru">4. Устройства хранения</span><span class="lang-pt">4. Armazenamento</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">หน้าที่หลักคือการเก็บข้อมูลหรือผลงานของเราไว้ เช่น ฮาร์ดดิสก์ (อยู่ในเครื่อง) และแฟลชไดร์ฟ (พกพาได้) คล้ายกับกระเป๋านักเรียนที่เอาไว้ใส่หนังสือ!</span>
+                            <span class="lang-en">Used to save our data and work, like Hard Disks (inside) and Flash Drives (portable). Like a school bag for files!</span>
+                            <span class="lang-cn">用于保存我们的数据和工作，例如硬盘（内置）和闪存盘（便携）。就像文件的书包！</span>
+                            <span class="lang-jp">データを保存するために使用されます。ハードディスク（内蔵）やフラッシュドライブ（ポータブル）など。</span>
+                            <span class="lang-es">Se usa para guardar nuestros datos, como discos duros y memorias USB. ¡Como una mochila para archivos!</span>
+                            <span class="lang-ko">데이터와 작업을 저장하는 데 사용됩니다. 파일들을 위한 책가방 같아요!</span>
+                            <span class="lang-fr">Utilisé pour sauvegarder nos données, comme un sac d'école pour les fichiers !</span>
+                            <span class="lang-de">Wird verwendet, um Daten zu speichern, wie eine Schultasche für Dateien!</span>
+                            <span class="lang-ru">Используется для сохранения данных, как школьный рюкзак для файлов!</span>
+                            <span class="lang-pt">Usado para salvar nossos dados, como uma mochila para arquivos!</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 5 -->
+            <div class="mb-16 bg-gradient-to-tl from-purple-50 to-indigo-50 dark:from-purple-900/30 dark:to-indigo-900/30 p-8 rounded-3xl shadow-md border-2 border-purple-200 dark:border-purple-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row-reverse gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">🌐</div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-bold text-purple-700 dark:text-purple-400 mb-4">
+                            <span class="lang-th">5. อินเทอร์เน็ต</span><span class="lang-en">5. The Internet</span><span class="lang-cn">5. 互联网</span><span class="lang-jp">5. インターネット</span><span class="lang-es">5. El Internet</span><span class="lang-ko">5. 인터넷</span><span class="lang-fr">5. Internet</span><span class="lang-de">5. Das Internet</span><span class="lang-ru">5. Интернет</span><span class="lang-pt">5. A Internet</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">เครือข่ายคอมพิวเตอร์ที่เชื่อมต่อกันทั่วโลก ทำให้เราสามารถค้นหาความรู้ ดูวิดีโอ และคุยกับเพื่อนที่อยู่ไกลๆ ได้เหมือนอยู่ใกล้กัน</span>
+                            <span class="lang-en">A global network of computers. It lets us search for knowledge, watch videos, and talk to friends worldwide.</span>
+                            <span class="lang-cn">一个全球计算机网络。它使我们能够搜索知识，观看视频，并与世界各地的朋友交谈。</span>
+                            <span class="lang-jp">世界中のコンピュータのネットワーク。知識を検索したり、遠くの友達と話したりできます。</span>
+                            <span class="lang-es">Una red global de computadoras. Nos permite buscar conocimiento y hablar con amigos en todo el mundo.</span>
+                            <span class="lang-ko">컴퓨터의 글로벌 네트워크. 지식을 검색하고 전 세계 친구들과 이야기할 수 있습니다.</span>
+                            <span class="lang-fr">Un réseau mondial d'ordinateurs. Il permet de chercher des connaissances et de parler à des amis.</span>
+                            <span class="lang-de">Ein globales Computernetzwerk. Es ermöglicht uns, Wissen zu suchen und mit Freunden zu sprechen.</span>
+                            <span class="lang-ru">Глобальная компьютерная сеть. Позволяет искать знания и общаться с друзьями.</span>
+                            <span class="lang-pt">Uma rede global de computadores. Permite buscar conhecimento e conversar com amigos.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 6 -->
+            <div class="mb-16 bg-gradient-to-br from-green-50 to-teal-50 dark:from-green-900/30 dark:to-teal-900/30 p-8 rounded-3xl shadow-md border-2 border-green-200 dark:border-green-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">📝</div>
+                    <div>
+                        <h3 class="text-3xl font-bold text-teal-700 dark:text-teal-400 mb-4">
+                            <span class="lang-th">6. โปรแกรมที่ควรรู้</span><span class="lang-en">6. Useful Programs</span><span class="lang-cn">6. 常用程序</span><span class="lang-jp">6. 便利なプログラム</span><span class="lang-es">6. Programas útiles</span><span class="lang-ko">6. 유용한 프로그램</span><span class="lang-fr">6. Programmes utiles</span><span class="lang-de">6. Nützliche Programme</span><span class="lang-ru">6. Полезные программы</span><span class="lang-pt">6. Programas Úteis</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">สำหรับน้องๆ ป.5 โปรแกรมพื้นฐานที่ช่วยในการเรียน ได้แก่ โปรแกรมพิมพ์งาน (Word), นำเสนอ (PowerPoint) และวาดรูป (Paint)</span>
+                            <span class="lang-en">For Grade 5, useful basic programs include typing (Word), presentation (PowerPoint), and drawing (Paint).</span>
+                            <span class="lang-cn">对于五年级学生，有用的基础程序包括打字（Word）、演示（PowerPoint）和绘画（Paint）。</span>
+                            <span class="lang-jp">小学5年生にとって便利なプログラムは、タイピング（Word）、プレゼンテーション（PowerPoint）、お絵かき（Paint）です。</span>
+                            <span class="lang-es">Para el 5º grado, los programas útiles incluyen escritura (Word), presentaciones (PowerPoint) y dibujo (Paint).</span>
+                            <span class="lang-ko">5학년을 위한 기본 프로그램으로는 타이핑(Word), 프레젠테이션(PowerPoint), 그림 그리기(Paint)가 있습니다.</span>
+                            <span class="lang-fr">Pour la 5ème, les programmes de base incluent la frappe (Word), la présentation (PowerPoint) et le dessin (Paint).</span>
+                            <span class="lang-de">Für die 5. Klasse umfassen nützliche Basisprogramme das Tippen (Word), die Präsentation (PowerPoint) und das Zeichnen (Paint).</span>
+                            <span class="lang-ru">Для 5 класса полезные базовые программы включают набор текста (Word), презентации (PowerPoint) и рисование (Paint).</span>
+                            <span class="lang-pt">Para o 5º ano, programas básicos incluem digitação (Word), apresentação (PowerPoint) e desenho (Paint).</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 7 -->
+            <div class="mb-16 bg-gradient-to-tl from-cyan-50 to-blue-50 dark:from-cyan-900/30 dark:to-blue-900/30 p-8 rounded-3xl shadow-md border-2 border-cyan-200 dark:border-cyan-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row-reverse gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">📊</div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-bold text-cyan-700 dark:text-cyan-400 mb-4">
+                            <span class="lang-th">7. ข้อมูลและสารสนเทศ</span><span class="lang-en">7. Data & Information</span><span class="lang-cn">7. 数据与信息</span><span class="lang-jp">7. データと情報</span><span class="lang-es">7. Datos e Información</span><span class="lang-ko">7. 데이터 및 정보</span><span class="lang-fr">7. Données et informations</span><span class="lang-de">7. Daten & Informationen</span><span class="lang-ru">7. Данные и информация</span><span class="lang-pt">7. Dados e Informações</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">"ข้อมูล" คือข้อเท็จจริงทั่วไปที่เราพบเจอ แต่ "สารสนเทศ" คือข้อมูลที่ถูกนำมาคิด คำนวณ หรือจัดเรียงแล้ว เพื่อนำไปใช้ประโยชน์ เช่น กราฟ หรือตารางสรุปคะแนนสอบ!</span>
+                            <span class="lang-en">"Data" is raw facts we find. "Information" is processed, calculated, or organized data ready to be used, like a graph or a test score summary table!</span>
+                            <span class="lang-cn">“数据”是我们发现的原始事实。 “信息”是经过处理、计算或组织的数据，可以随时使用，例如图表或考试成绩汇总表！</span>
+                            <span class="lang-jp">「データ」は見つけた生の事実です。「情報」は、グラフやテストの成績のまとめ表のように、処理され、計算され、整理されて使えるようになったデータです！</span>
+                            <span class="lang-es">"Datos" son hechos crudos. "Información" son datos procesados, calculados u organizados listos para usarse, ¡como un gráfico o una tabla de resumen de notas!</span>
+                            <span class="lang-ko">"데이터"는 원시 사실입니다. "정보"는 처리되고 구성된 데이터입니다!</span>
+                            <span class="lang-fr">Les «données» sont des faits bruts. L'«information» correspond à des données traitées et organisées !</span>
+                            <span class="lang-de">"Daten" sind rohe Fakten. "Informationen" sind verarbeitete und organisierte Daten!</span>
+                            <span class="lang-ru">«Данные» — это необработанные факты. «Информация» — это обработанные и систематизированные данные!</span>
+                            <span class="lang-pt">"Dados" são fatos brutos. "Informação" são dados processados e organizados!</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 8 -->
+            <div class="mb-16 bg-gradient-to-tr from-indigo-50 to-purple-50 dark:from-indigo-900/30 dark:to-purple-900/30 p-8 rounded-3xl shadow-md border-2 border-indigo-200 dark:border-indigo-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">🤝</div>
+                    <div>
+                        <h3 class="text-3xl font-bold text-indigo-700 dark:text-indigo-400 mb-4">
+                            <span class="lang-th">8. พลเมืองดิจิทัล</span><span class="lang-en">8. Digital Citizenship</span><span class="lang-cn">8. 数字公民</span><span class="lang-jp">8. デジタル市民</span><span class="lang-es">8. Ciudadanía Digital</span><span class="lang-ko">8. 디지털 시민의식</span><span class="lang-fr">8. Citoyenneté numérique</span><span class="lang-de">8. Digitale Bürgerschaft</span><span class="lang-ru">8. Цифровое гражданство</span><span class="lang-pt">8. Cidadania Digital</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">เราต้องเป็นคนดีบนโลกออนไลน์! เคารพสิทธิผู้อื่น ไม่กลั่นแกล้งกัน ไม่ส่งต่อข่าวปลอม และใช้ถ้อยคำสุภาพเสมอ</span>
+                            <span class="lang-en">We must be good people online! Respect others, avoid cyberbullying, don't share fake news, and always use polite words.</span>
+                            <span class="lang-cn">我们必须在网上做个好人！尊重他人，避免网络欺凌，不分享假新闻，始终使用礼貌用语。</span>
+                            <span class="lang-jp">オンラインで良い人になろう！他人を尊重し、サイバーいじめを避け、偽ニュースを共有せず、常に丁寧な言葉を使います。</span>
+                            <span class="lang-es">¡Debemos ser buenas personas en línea! Respetar a los demás, evitar el ciberacoso, no compartir noticias falsas y usar siempre palabras amables.</span>
+                            <span class="lang-ko">온라인에서 좋은 사람이 되어야 합니다! 타인을 존중하고 가짜 뉴스를 공유하지 마세요.</span>
+                            <span class="lang-fr">Nous devons être de bonnes personnes en ligne! Respectez les autres et ne partagez pas de fausses nouvelles.</span>
+                            <span class="lang-de">Wir müssen online gute Menschen sein! Respektiere andere und teile keine Fake News.</span>
+                            <span class="lang-ru">Мы должны быть хорошими людьми в сети! Уважайте других и не делитесь фейковыми новостями.</span>
+                            <span class="lang-pt">Devemos ser boas pessoas online! Respeite os outros e não compartilhe notícias falsas.</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Topic 9 -->
+            <div class="mb-16 bg-gradient-to-bl from-emerald-50 to-green-50 dark:from-emerald-900/30 dark:to-green-900/30 p-8 rounded-3xl shadow-md border-2 border-emerald-200 dark:border-emerald-700 transform transition hover:-translate-y-2">
+                <div class="flex flex-col md:flex-row-reverse gap-8 items-center">
+                    <div class="text-8xl bg-white dark:bg-gray-700 p-6 rounded-3xl shadow-inner float-anim">🧩</div>
+                    <div class="text-right">
+                        <h3 class="text-3xl font-bold text-emerald-700 dark:text-emerald-400 mb-4">
+                            <span class="lang-th">9. การคิดเป็นขั้นตอน (Algorithms)</span><span class="lang-en">9. Algorithms & Logic</span><span class="lang-cn">9. 算法与逻辑</span><span class="lang-jp">9. アルゴリズムと論理</span><span class="lang-es">9. Algoritmos y Lógica</span><span class="lang-ko">9. 알고리즘 및 논리</span><span class="lang-fr">9. Algorithmes et logique</span><span class="lang-de">9. Algorithmen & Logik</span><span class="lang-ru">9. Алгоритмы и логика</span><span class="lang-pt">9. Algoritmos e Lógica</span>
+                        </h3>
+                        <p class="text-lg text-gray-700 dark:text-gray-300 leading-relaxed mb-4">
+                            <span class="lang-th">ก่อนที่เราจะเขียนโปรแกรม เราต้องรู้จัก "อัลกอริทึม" คือการแก้ปัญหาแบบเป็นลำดับขั้นตอน 1-2-3-4 เหมือนกับการทำตามสูตรอาหารเพื่อไม่ให้สับสน!</span>
+                            <span class="lang-en">Before coding, we must know "Algorithms"—solving problems in a step-by-step 1-2-3-4 order, just like following a recipe to avoid confusion!</span>
+                            <span class="lang-cn">在编程之前，我们必须了解“算法”——以 1-2-3-4 的步骤顺序解决问题，就像按照食谱一样以避免混乱！</span>
+                            <span class="lang-jp">プログラミングの前に、「アルゴリズム」を知る必要があります。混乱を避けるためにレシピに従うように、1-2-3-4 の順序で段階的に問題を解決します！</span>
+                            <span class="lang-es">Antes de programar, debemos conocer los "Algoritmos": resolver problemas en un orden paso a paso 1-2-3-4, ¡como seguir una receta para evitar confusiones!</span>
+                            <span class="lang-ko">코딩 전에 "알고리즘"을 알아야 합니다. 혼동을 피하기 위해 요리법을 따르는 것과 같이 단계별로 문제를 해결하는 것입니다!</span>
+                            <span class="lang-fr">Avant de coder, nous devons connaître les "Algorithmes" - résoudre des problèmes étape par étape, comme suivre une recette !</span>
+                            <span class="lang-de">Vor dem Programmieren müssen wir "Algorithmen" kennen – Probleme schrittweise lösen, wie das Befolgen eines Rezepts!</span>
+                            <span class="lang-ru">Перед программированием мы должны знать «Алгоритмы» — пошаговое решение проблем, как следование рецепту!</span>
+                            <span class="lang-pt">Antes de programar, devemos conhecer os "Algoritmos" - resolver problemas passo a passo, como seguir uma receita!</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Safety Guidelines -->
+            <div class="bg-red-50 dark:bg-red-900/20 p-8 rounded-3xl shadow-md border-4 border-red-200 dark:border-red-800 relative overflow-hidden transition-colors">
+                <div class="absolute -right-10 -top-10 text-9xl opacity-10">🛡️</div>
+                <h3 class="text-3xl font-bold text-red-600 dark:text-red-400 mb-6 flex items-center gap-3">
+                    <span class="text-4xl">🛡️</span> 
+                    <span class="lang-th">กฎเหล็ก! ความปลอดภัย</span><span class="lang-en">Safety Rules!</span><span class="lang-cn">安全守则！</span><span class="lang-jp">安全ルール！</span><span class="lang-es">¡Reglas de Seguridad!</span><span class="lang-ko">안전 규칙!</span><span class="lang-fr">Règles de sécurité !</span><span class="lang-de">Sicherheitsregeln!</span><span class="lang-ru">Правила безопасности!</span><span class="lang-pt">Regras de Segurança!</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-gray-700 p-4 rounded-xl shadow border-l-4 border-red-400 flex items-start gap-4">
+                        <span class="text-3xl">🤫</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 dark:text-white">
+                                <span class="lang-th">เก็บรหัสผ่านเป็นความลับ</span><span class="lang-en">Keep Passwords Secret</span><span class="lang-cn">保密密码</span><span class="lang-jp">パスワードを秘密にする</span><span class="lang-es">Mantener contraseñas secretas</span><span class="lang-ko">비밀번호 비밀 유지</span><span class="lang-fr">Garder les mots de passe secrets</span><span class="lang-de">Passwörter geheim halten</span><span class="lang-ru">Держите пароли в секрете</span><span class="lang-pt">Manter senhas em segredo</span>
+                            </h4>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-gray-700 p-4 rounded-xl shadow border-l-4 border-orange-400 flex items-start gap-4">
+                        <span class="text-3xl">👀</span>
+                        <div>
+                            <h4 class="font-bold text-gray-800 dark:text-white">
+                                <span class="lang-th">พักสายตาจากหน้าจอ</span><span class="lang-en">Rest Your Eyes</span><span class="lang-cn">让眼睛休息</span><span class="lang-jp">目を休める</span><span class="lang-es">Descansar los ojos</span><span class="lang-ko">눈 휴식</span><span class="lang-fr">Reposez vos yeux</span><span class="lang-de">Augen ausruhen</span><span class="lang-ru">Давайте отдых глазам</span><span class="lang-pt">Descanse seus olhos</span>
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Learning Section -->
+    <section id="video" class="py-16 px-4 bg-gradient-to-r from-red-100 to-yellow-100 dark:from-red-900/40 dark:to-yellow-900/40 border-y-8 border-red-400 rounded-[2rem] mx-4 md:mx-10 my-10 shadow-xl transition-colors">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-6 font-mali">
+                🎥 <span class="lang-th">วิดีโอความรู้</span><span class="lang-en">Learning Video</span><span class="lang-cn">学习视频</span><span class="lang-jp">学習ビデオ</span><span class="lang-es">Video de Aprendizaje</span><span class="lang-ko">학습 비디오</span><span class="lang-fr">Vidéo d'apprentissage</span><span class="lang-de">Lernvideo</span><span class="lang-ru">Обучающее видео</span><span class="lang-pt">Vídeo de Aprendizagem</span>
+            </h2>
+            <p class="text-lg text-gray-700 dark:text-gray-300 mb-8">
+                <span class="lang-th">มาดูการ์ตูนอธิบายเรื่องคอมพิวเตอร์กันเถอะ จะได้เข้าใจง่ายขึ้น!</span>
+                <span class="lang-en">Let's watch a fun cartoon explaining computers!</span>
+                <span class="lang-cn">让我们看一个解释电脑的有趣卡通吧！</span>
+                <span class="lang-jp">コンピュータを説明する楽しいアニメを見ましょう！</span>
+                <span class="lang-es">¡Veamos un dibujo animado divertido explicando las computadoras!</span>
+                <span class="lang-ko">컴퓨터를 설명하는 재미있는 만화를 봅시다!</span>
+                <span class="lang-fr">Regardons un dessin animé amusant expliquant les ordinateurs !</span>
+                <span class="lang-de">Lass uns einen lustigen Cartoon ansehen, der Computer erklärt!</span>
+                <span class="lang-ru">Давайте посмотрим забавный мультик про компьютеры!</span>
+                <span class="lang-pt">Vamos assistir a um desenho divertido explicando computadores!</span>
+            </p>
+            
+            <!-- YouTube Embed Wrapper -->
+            <div class="relative w-full overflow-hidden rounded-2xl shadow-2xl border-4 border-white dark:border-gray-700" style="padding-top: 56.25%;">
+                <iframe class="absolute top-0 left-0 w-full h-full" src="https://www.youtube.com/embed/OAx_6-wdslM?autoplay=0&rel=0" title="Computer Educational Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Game Section -->
+    <section id="game" class="py-20 px-4 transition-colors duration-300">
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <span class="text-sm font-bold text-green-500 tracking-wider uppercase mb-2 block font-mali">
+                <span class="lang-th">พักสมองกันหน่อย</span><span class="lang-en">Brain Break</span><span class="lang-cn">大脑休息</span><span class="lang-jp">休憩時間</span><span class="lang-es">Descanso mental</span><span class="lang-ko">두뇌 휴식</span><span class="lang-fr">Pause cérébrale</span><span class="lang-de">Gehirnpause</span><span class="lang-ru">Мозговой перерыв</span><span class="lang-pt">Pausa para o cérebro</span>
+            </span>
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-800 dark:text-white mb-4 inline-block relative">
+                <span class="lang-th">🎮 เกมจับคู่อุปกรณ์คอมฯ</span>
+                <span class="lang-en">🎮 Computer Matching Game</span>
+                <span class="lang-cn">🎮 电脑匹配游戏</span>
+                <span class="lang-jp">🎮 コンピュータマッチングゲーム</span>
+                <span class="lang-es">🎮 Juego de Emparejar</span>
+                <span class="lang-ko">🎮 컴퓨터 짝맞추기 게임</span>
+                <span class="lang-fr">🎮 Jeu de correspondance</span>
+                <span class="lang-de">🎮 Computer-Zuordnungsspiel</span>
+                <span class="lang-ru">🎮 Игра на совпадение</span>
+                <span class="lang-pt">🎮 Jogo da Memória</span>
+                <div class="absolute -bottom-4 left-0 w-full h-2 bg-gradient-to-r from-green-400 to-yellow-400 rounded-full"></div>
+            </h2>
+
+            <!-- Game Stats -->
+            <div class="flex justify-center gap-4 md:gap-8 mt-8 mb-8 font-mali text-lg md:text-xl font-bold text-gray-700 dark:text-gray-200">
+                <div class="bg-white dark:bg-gray-800 px-6 py-2 rounded-full shadow-md border-2 border-green-200">
+                    <span class="lang-th">เปิดการ์ด:</span><span class="lang-en">Moves:</span><span class="lang-cn">步数:</span><span class="lang-jp">回数:</span><span class="lang-es">Movimientos:</span><span class="lang-ko">횟수:</span><span class="lang-fr">Coups:</span><span class="lang-de">Züge:</span><span class="lang-ru">Ходы:</span><span class="lang-pt">Movimentos:</span> <span id="moves" class="text-green-600">0</span>
+                </div>
+            </div>
+
+            <!-- Game Board -->
+            <div id="game-board" class="grid grid-cols-3 md:grid-cols-4 gap-3 md:gap-4 max-w-2xl mx-auto perspective px-2"></div>
+
+            <!-- Win Message -->
+            <div id="win-message" class="hidden flex-col items-center justify-center mt-10 bg-yellow-100 dark:bg-yellow-900/50 border-4 border-yellow-400 p-8 rounded-3xl shadow-xl max-w-lg mx-auto float-anim">
+                <div class="text-6xl mb-4">🏆</div>
+                <h3 class="text-3xl font-bold text-gray-800 dark:text-white font-mali mb-4">
+                    <span class="lang-th">เก่งมาก! ชนะแล้ว!</span><span class="lang-en">Excellent! You Won!</span><span class="lang-cn">太棒了！你赢了！</span><span class="lang-jp">素晴らしい！あなたの勝ち！</span><span class="lang-es">¡Excelente! ¡Ganaste!</span><span class="lang-ko">훌륭해요! 이겼어요!</span><span class="lang-fr">Excellent! Vous avez gagné!</span><span class="lang-de">Ausgezeichnet! Du hast gewonnen!</span><span class="lang-ru">Отлично! Вы выиграли!</span><span class="lang-pt">Excelente! Você ganhou!</span>
+                </h3>
+                <button onclick="initGame()" class="bg-gradient-to-r from-green-400 to-green-600 hover:from-green-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105 font-mali text-xl">
+                    <span class="lang-th">เล่นอีกครั้ง 🔄</span><span class="lang-en">Play Again 🔄</span><span class="lang-cn">再玩一次 🔄</span><span class="lang-jp">もう一度プレイ 🔄</span><span class="lang-es">Jugar de nuevo 🔄</span><span class="lang-ko">다시 플레이 🔄</span><span class="lang-fr">Rejouer 🔄</span><span class="lang-de">Nochmal spielen 🔄</span><span class="lang-ru">Играть снова 🔄</span><span class="lang-pt">Jogar de Novo 🔄</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Developer Footer Section -->
+    <footer id="developer" class="bg-gray-800 dark:bg-gray-900 text-white pt-16 pb-8 px-4 rounded-t-[3rem] mt-10 relative overflow-hidden transition-colors">
+        <div class="absolute w-full h-2 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 top-0 left-0"></div>
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            
+            <img src="https://drive.google.com/uc?export=view&id=1GGr3_8EZLHlAHM7-S8b8_Mgfr65VWLnX" alt="ภาพผู้พัฒนา" class="w-40 h-40 md:w-48 md:h-48 object-cover mx-auto rounded-full border-4 border-pink-400 shadow-2xl mb-6 float-anim bg-white dark:bg-gray-700">
+            
+            <h2 class="font-mali text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-500 mb-2">
+                <span class="lang-th">ข้อมูลผู้พัฒนาเว็บไซต์</span><span class="lang-en">Developer Info</span><span class="lang-cn">开发者信息</span><span class="lang-jp">開発者情報</span><span class="lang-es">Información del desarrollador</span><span class="lang-ko">개발자 정보</span><span class="lang-fr">Info Développeur</span><span class="lang-de">Entwickler-Info</span><span class="lang-ru">Информация о разработчике</span><span class="lang-pt">Info do Desenvolvedor</span>
+            </h2>
+            <div class="bg-gray-700/50 dark:bg-black/40 backdrop-blur inline-block px-8 py-4 rounded-2xl border border-gray-600 mt-4 mb-8">
+                <p class="text-lg text-gray-300 mb-1">
+                    <span class="lang-th">พัฒนาและออกแบบโดย</span><span class="lang-en">Developed by</span><span class="lang-cn">开发者</span><span class="lang-jp">開発者</span><span class="lang-es">Desarrollado por</span><span class="lang-ko">개발:</span><span class="lang-fr">Développé par</span><span class="lang-de">Entwickelt von</span><span class="lang-ru">Разработано</span><span class="lang-pt">Desenvolvido por</span>
+                </p>
+                <p class="text-2xl md:text-3xl font-bold text-white font-mali tracking-wide">
+                    นางสาว ธัญนภัทร จันทรัตน์
+                </p>
+            </div>
+            
+            <div class="w-24 h-1 bg-gray-600 dark:bg-gray-700 mx-auto my-6 rounded-full"></div>
+            
+            <p class="text-gray-400 text-sm">
+                <span class="lang-th">สื่อการเรียนการสอนคอมพิวเตอร์ ป.5</span>
+                <span class="lang-en">Computer Learning Media for Grade 5</span><br>
+                © 2026 All Rights Reserved
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // --- Mobile Menu ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+        menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => menu.classList.add('hidden')));
+
+        // --- Theme & Dark Mode Logic ---
+        const htmlElement = document.documentElement;
+        
+        function setTheme(themeName) {
+            document.body.className = document.body.className.replace(/theme-\w+/g, '');
+            document.body.classList.add('theme-' + themeName);
+            localStorage.setItem('colorTheme', themeName);
+        }
+        
+        const savedTheme = localStorage.getItem('colorTheme') || 'default';
+        setTheme(savedTheme);
+
+        function toggleThemeMode() {
+            htmlElement.classList.toggle('dark');
+            const isDark = htmlElement.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark ? 'dark' : 'light');
+            updateDarkIcons(isDark);
+        }
+
+        function updateDarkIcons(isDark) {
+            const icon = isDark ? '🌙' : '☀️';
+            document.getElementById('theme-icon-desktop').textContent = icon;
+            document.getElementById('theme-icon-mobile').textContent = icon;
+        }
+
+        if (localStorage.getItem('darkMode') === 'dark') {
+            htmlElement.classList.add('dark');
+            updateDarkIcons(true);
+        }
+
+        // --- Multi-Language Logic ---
+        const bodyElement = document.body;
+        
+        function setLanguage(lang) {
+            bodyElement.setAttribute('data-lang', lang);
+            htmlElement.setAttribute('lang', lang);
+            localStorage.setItem('language', lang);
+            
+            document.getElementById('lang-select-desktop').value = lang;
+            document.getElementById('lang-select-mobile').value = lang;
+        }
+
+        let currentLang = localStorage.getItem('language') || 'th';
+        setLanguage(currentLang);
+
+        // --- Memory Game Logic ---
+        const gameBoard = document.getElementById('game-board');
+        const movesDisplay = document.getElementById('moves');
+        const winMessage = document.getElementById('win-message');
+        const cardEmojis = ['🖥️', '⌨️', '🖱️', '💾', '🌍', '🤖'];
+        
+        let flippedCards = [], moves = 0, matches = 0, isBoardLocked = false;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function initGame() {
+            gameBoard.innerHTML = '';
+            moves = 0; matches = 0; flippedCards = []; isBoardLocked = false;
+            movesDisplay.textContent = moves;
+            winMessage.classList.add('hidden');
+            winMessage.classList.remove('flex');
+
+            shuffleArray([...cardEmojis, ...cardEmojis]).forEach(emoji => {
+                const card = document.createElement('div');
+                card.classList.add('card', 'w-full', 'h-24', 'md:h-32');
+                card.dataset.emoji = emoji;
+                card.innerHTML = `<div class="card-inner"><div class="card-front text-4xl">❓</div><div class="card-back">${emoji}</div></div>`;
+                card.addEventListener('click', flipCard);
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (isBoardLocked || this === flippedCards[0]) return;
+            this.classList.add('flipped');
+            flippedCards.push(this);
+
+            if (flippedCards.length === 2) {
+                moves++; movesDisplay.textContent = moves;
+                if (flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji) {
+                    flippedCards.forEach(c => { c.removeEventListener('click', flipCard); c.classList.add('matched'); });
+                    matches++; flippedCards = [];
+                    if (matches === cardEmojis.length) setTimeout(() => { winMessage.classList.remove('hidden'); winMessage.classList.add('flex'); }, 600);
+                } else {
+                    isBoardLocked = true;
+                    setTimeout(() => { flippedCards.forEach(c => c.classList.remove('flipped')); flippedCards = []; isBoardLocked = false; }, 1000);
+                }
+            }
+        }
+        initGame();
+
+    </script>
+</body>
+</html>
